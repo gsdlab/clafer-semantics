@@ -13,12 +13,43 @@ SPEC = importlib.util.spec_from_file_location(
 tickets = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(tickets)
 
+PROJECT_CONFIG = {
+    "repository": "gsdlab/clafer-semantics",
+    "owner": "gsdlab",
+    "number": 1,
+    "id": "PVT_TEST",
+}
+
 
 # [utest->req~github-tracking~1]
 class TicketTests(unittest.TestCase):
+    def test_default_create_and_close_skip_project_when_unconfigured(self):
+        with (
+            tempfile.NamedTemporaryFile() as body,
+            patch.object(tickets, "CONFIG", {"repository": "gsdlab/clafer-semantics"}),
+            patch.object(tickets, "gh", return_value="https://github.com/gsdlab/clafer-semantics/issues/7") as gh,
+            patch.object(tickets, "track") as tracking,
+            contextlib.redirect_stdout(io.StringIO()) as output,
+        ):
+            tickets.main(["create", "--title", "Public contribution", "--body-file", body.name])
+            tickets.main(["close", "7"])
+        tracking.assert_not_called()
+        self.assertEqual(gh.call_count, 2)
+        self.assertIn("https://github.com/gsdlab/clafer-semantics/issues/7", output.getvalue())
+
+    def test_track_fails_clearly_when_project_unconfigured(self):
+        with (
+            patch.object(tickets, "CONFIG", {"repository": "gsdlab/clafer-semantics"}),
+            patch.object(tickets, "gh") as gh,
+        ):
+            with self.assertRaises(ValueError):
+                tickets.main(["track", "7", "--status", "todo"])
+        gh.assert_not_called()
+
     def test_public_issue_creation_never_accesses_private_project(self):
         with (
             tempfile.NamedTemporaryFile() as body,
+            patch.object(tickets, "CONFIG", PROJECT_CONFIG),
             patch.object(tickets, "gh", return_value="https://github.com/gsdlab/clafer-semantics/issues/7") as gh,
             patch.object(tickets, "track") as tracking,
             contextlib.redirect_stdout(io.StringIO()) as output,
@@ -32,6 +63,7 @@ class TicketTests(unittest.TestCase):
 
     def test_public_issue_close_never_accesses_private_project(self):
         with (
+            patch.object(tickets, "CONFIG", PROJECT_CONFIG),
             patch.object(tickets, "gh", return_value="closed") as gh,
             patch.object(tickets, "track") as tracking,
             contextlib.redirect_stdout(io.StringIO()),
@@ -43,6 +75,7 @@ class TicketTests(unittest.TestCase):
     def test_public_issue_failure_is_not_hidden(self):
         with (
             tempfile.NamedTemporaryFile() as body,
+            patch.object(tickets, "CONFIG", PROJECT_CONFIG),
             patch.object(tickets, "gh", side_effect=subprocess.CalledProcessError(1, ["gh"])),
             patch.object(tickets, "track") as tracking,
         ):
@@ -56,6 +89,7 @@ class TicketTests(unittest.TestCase):
                                 ("in-progress", "In Progress"), ("done", "Done")):
             with (
                 self.subTest(status=status),
+                patch.object(tickets, "CONFIG", PROJECT_CONFIG),
                 patch.object(
                     tickets,
                     "gh",
@@ -79,11 +113,14 @@ class TicketTests(unittest.TestCase):
             self.assertIn(display, output.getvalue())
 
     def test_ready_requires_an_existing_project_option(self):
-        with patch.object(tickets, "gh", side_effect=[
-            {"url": "url"}, {"id": "ITEM"},
-            {"fields": [{"id": "FIELD", "name": "Status",
-                         "options": [{"id": "TODO", "name": "Todo"}]}]},
-        ]) as gh:
+        with (
+            patch.object(tickets, "CONFIG", PROJECT_CONFIG),
+            patch.object(tickets, "gh", side_effect=[
+                {"url": "url"}, {"id": "ITEM"},
+                {"fields": [{"id": "FIELD", "name": "Status",
+                             "options": [{"id": "TODO", "name": "Todo"}]}]},
+            ]) as gh,
+        ):
             with self.assertRaises(StopIteration):
                 tickets.main(["track", "7", "--status", "ready"])
         self.assertEqual(gh.call_count, 3)  # Never silently fall back to Todo.
@@ -95,6 +132,7 @@ class TicketTests(unittest.TestCase):
         )
         with (
             tempfile.NamedTemporaryFile() as body,
+            patch.object(tickets, "CONFIG", PROJECT_CONFIG),
             patch.object(
                 tickets,
                 "gh",
@@ -119,6 +157,7 @@ class TicketTests(unittest.TestCase):
 
     def test_failed_close_does_not_mark_done(self):
         with (
+            patch.object(tickets, "CONFIG", PROJECT_CONFIG),
             patch.object(
                 tickets, "gh", side_effect=subprocess.CalledProcessError(1, ["gh"])
             ),
@@ -141,8 +180,11 @@ class TicketTests(unittest.TestCase):
         self.assertIn("semantics", gh.call_args.args)
 
     def test_missing_status_is_a_failure(self):
-        with patch.object(
-            tickets, "gh", side_effect=[{"url": "url"}, {"id": "ITEM"}, {"fields": []}]
+        with (
+            patch.object(tickets, "CONFIG", PROJECT_CONFIG),
+            patch.object(
+                tickets, "gh", side_effect=[{"url": "url"}, {"id": "ITEM"}, {"fields": []}]
+            ),
         ):
             with self.assertRaises(StopIteration):
                 tickets.track(7, "todo")

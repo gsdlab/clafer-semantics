@@ -204,12 +204,13 @@ Needs: impl, itest
 
 `req~github-tracking~1`
 
-Agents plan work as public GitHub issues, tracked by maintainers in the configured
-private Project. Contributors and agents without Project access use public issues
-and forks. The helper's explicit `--no-project` option creates or closes only the
-public issue, leaving Project reconciliation to a maintainer; it must make no
-Project calls and must still fail on a public-operation error. The default mode
-retains Project tracking and failure reporting. The ticket helper
+Agents plan work as public GitHub issues, optionally synced with a GitHub Project
+when `.github/project.json` configures one. Contributors and agents without
+Project access (or when no Project is configured) use public issues and forks.
+The helper's explicit `--no-project` option—and default mode when no Project is
+configured—creates or closes only the public issue without making Project calls,
+while still failing on public-operation errors. When a Project is configured, the
+default mode retains Project tracking and failure reporting. The ticket helper
 creates issues from body files, adds them to the Project, sets their status, and
 supports later edits, comments, and closure. GitHub operation failures must be
 reported as failures; if issue creation succeeds before Project tracking fails,

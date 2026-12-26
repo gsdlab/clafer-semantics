@@ -2,10 +2,9 @@
 
 <!-- [impl->req~public-foundation~1] -->
 
-The repository is public and MIT licensed. Its
-[Project](https://github.com/users/kbak/projects/2) remains private; changing
-Project visibility is a separate maintainer decision. Public issues and pull
-requests are the contributor-facing planning interface. Launch acceptance is
+The repository is public and MIT licensed. Public issues and pull requests are
+the planning interface; optional GitHub Project board tracking can be configured
+separately in `.github/project.json`. Launch acceptance is
 tracked in the [public-launch settings issue](https://github.com/gsdlab/clafer-semantics/issues/5).
 
 Maintain these repository controls:

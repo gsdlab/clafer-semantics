@@ -3,9 +3,9 @@
 <!-- [impl->req~public-foundation~1] -->
 
 Start with an [existing issue](https://github.com/gsdlab/clafer-semantics/issues) or
-propose a small, scoped one. Maintainers also track issues in a
-[private GitHub Project](https://github.com/users/kbak/projects/2); contributors
-can use the public issues and pull requests without Project access. Semantic work should
+propose a small, scoped one. Public issues and pull requests are the tracking
+interface; optional GitHub Project board tracking activates when configured in
+`.github/project.json`. Semantic work should
 identify the paper sections, intended definitions/theorems, ambiguities, and
 acceptance criteria before implementation. See [AGENTS.md](AGENTS.md).
 

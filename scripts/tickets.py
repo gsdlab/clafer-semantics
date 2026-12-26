@@ -13,6 +13,10 @@ CONFIG = json.loads(
 STATUSES = {"todo": "Todo", "ready": "Ready", "in-progress": "In Progress", "done": "Done"}
 
 
+def project_configured():
+    return all(CONFIG.get(key) for key in ("owner", "number", "id"))
+
+
 def gh(*args, structured=False):
     result = subprocess.run(
         ["gh", *map(str, args)], check=True, text=True, capture_output=True
@@ -22,6 +26,8 @@ def gh(*args, structured=False):
 
 # [impl->req~github-tracking~1]
 def track(number, status):
+    if not project_configured():
+        raise ValueError("No GitHub Project is configured in .github/project.json")
     issue = gh(
         "issue",
         "view",
@@ -138,8 +144,9 @@ def main(argv=None):
             args.body_file,
             *labels,
         )
-        if args.no_project:
-            print(f"Created {url}; Project tracking is left to a maintainer", flush=True)
+        if args.no_project or not project_configured():
+            suffix = "; Project tracking is left to a maintainer" if args.no_project and project_configured() else ""
+            print(f"Created {url}{suffix}", flush=True)
         else:
             # Preserve the issue identity even if subsequent Project operations fail.
             print(
@@ -176,7 +183,7 @@ def main(argv=None):
         )
     elif args.command == "close":
         print(gh("issue", "close", args.number, *repository, "--reason", args.reason))
-        if not args.no_project:
+        if not args.no_project and project_configured():
             track(args.number, "done")
 
 

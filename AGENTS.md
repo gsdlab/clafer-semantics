@@ -40,8 +40,7 @@ Markdown explanations of their assumptions; review the actual declarations.
 Do not weaken scope or coverage to make a change pass. Scope changes need explicit
 review in the PR.
 
-Plan work as public issues; maintainers track them in
-[the private GitHub Project](https://github.com/users/kbak/projects/2).
+Plan work as public issues (and in a configured GitHub Project board if `.github/project.json` specifies one).
 Search existing issues before creating one. Use `python3 scripts/tickets.py` to
 create, track, update, and comment on issues; `--help` lists commands. Record
 scope, acceptance criteria, source sections, affected requirement IDs, dependencies,

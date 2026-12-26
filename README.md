@@ -112,8 +112,7 @@ Lean oracle comparisons), and runs regression tests. IntentBond connects require
 and retains evidence; semantic review remains necessary.
 
 [AGENTS.md](AGENTS.md) also applies to agent contributions. Work is tracked in the
-public issues; maintainers also use a
-[private GitHub Project](https://github.com/users/kbak/projects/2).
+public issues (with optional GitHub Project board support in `.github/project.json`).
 For sensitive reports, follow the [security policy](SECURITY.md).
 
 ## References and license

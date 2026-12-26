@@ -422,8 +422,7 @@ these dependencies to understand how the results build on one another. Ticket
 closure does not strengthen a theorem: the [proof-status table](#theorem-statements-and-proof-status)
 states what is proved and what remains outside scope.
 
-The [GitHub Project](https://github.com/users/kbak/projects/2),
-[three phase milestones](https://github.com/gsdlab/clafer-semantics/milestones?state=all)
+The [three phase milestones](https://github.com/gsdlab/clafer-semantics/milestones?state=all)
 and [formalization roadmap issue](https://github.com/gsdlab/clafer-semantics/issues/2)
 retain planning and acceptance history. The
 [source-audit and roadmap PR](https://github.com/gsdlab/clafer-semantics/pull/40)
